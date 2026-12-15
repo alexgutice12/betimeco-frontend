@@ -47,10 +47,15 @@ export class CatalogComponent implements OnInit {
       "Noa Aqua",
       "Drakon Green",
     ];
-    return orden.flatMap((nombre) => {
+    const originales = orden.flatMap((nombre) => {
       const producto = this.productos.find((item) => item.nombre === nombre);
       return producto ? [producto] : [];
     });
+    const idsOriginales = new Set(originales.map((producto) => producto._id));
+    return [
+      ...originales,
+      ...this.productos.filter((producto) => !idsOriginales.has(producto._id)),
+    ];
   }
   enviarContacto(formulario: NgForm) {
     if (this.enviandoContacto) return;
