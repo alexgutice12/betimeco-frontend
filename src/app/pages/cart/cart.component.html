@@ -17,7 +17,7 @@
     <div class="cart-layout" *ngIf="lineas.length">
       <div>
         <article class="cart-line" *ngFor="let linea of lineas">
-          <img [src]="linea.producto.imagen" [alt]="linea.producto.nombre" />
+          <img [src]="linea.producto.imagen | imagenProducto" [alt]="linea.producto.nombre" />
           <div>
             <p class="category">{{ linea.producto.categoria }}</p>
             <h2>{{ linea.producto.nombre }}</h2>

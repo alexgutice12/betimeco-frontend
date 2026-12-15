@@ -13,7 +13,7 @@
     Cerrar
   </button>
   <div class="detail-layout">
-    <img [src]="producto.imagen" [alt]="producto.nombre" />
+    <img [src]="producto.imagen | imagenProducto" [alt]="producto.nombre" />
     <div>
       <p class="category">{{ producto.categoria }}</p>
       <h2 id="detalle-titulo">{{ producto.nombre }}</h2>

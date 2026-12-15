@@ -47,7 +47,7 @@
           ><span class="tag" *ngIf="producto.nombre === 'Kripton Rose'"
             >Top</span
           >
-          <img [src]="producto.imagen" [alt]="producto.nombre" loading="lazy" />
+          <img [src]="producto.imagen | imagenProducto" [alt]="producto.nombre" loading="lazy" />
         </button>
         <div class="product-info">
           <p>

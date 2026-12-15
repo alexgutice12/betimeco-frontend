@@ -11,10 +11,11 @@ import { RouterLink } from "@angular/router";
 import { CartService } from "../../services/cart.service";
 import { ProductService } from "../../services/product.service";
 import { mensajeError } from "../../utils/errores";
+import { ImagenProductoPipe } from "../../shared/imagen-producto.pipe";
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
   selector: "app-cart",
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ImagenProductoPipe],
   templateUrl: "./cart.component.html",
 })
 export class CartComponent implements OnInit {

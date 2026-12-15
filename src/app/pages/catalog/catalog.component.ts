@@ -15,10 +15,11 @@ import { ProductService } from "../../services/product.service";
 import { CartService } from "../../services/cart.service";
 import { ProductDetailComponent } from "../../shared/product-detail/product-detail.component";
 import { errorCampo, mensajeError } from "../../utils/errores";
+import { ImagenProductoPipe } from "../../shared/imagen-producto.pipe";
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
   selector: "app-catalog",
-  imports: [CommonModule, FormsModule, ProductDetailComponent],
+  imports: [CommonModule, FormsModule, ProductDetailComponent, ImagenProductoPipe],
   templateUrl: "./catalog.component.html",
   styleUrl: "./catalog.component.css",
 })

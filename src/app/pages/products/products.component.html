@@ -59,8 +59,19 @@
             {{ categoria }}
           </option>
         </select>
-        <label for="product-image">Fotografía</label
-        ><select id="product-image" formControlName="imagen">
+        <label for="product-image-file">Cargar fotografía</label>
+        <input id="product-image-file" type="file" #archivoImagen
+          accept="image/jpeg,image/png,image/webp" [disabled]="guardando"
+          (change)="seleccionarImagen($event)" aria-describedby="image-help image-error" />
+        <small class="field-help" id="image-help">JPG, PNG o WebP. Máximo 5 MB.</small>
+        <small class="field-error" id="image-error" role="alert" *ngIf="errorImagen">{{ errorImagen }}</small>
+        <p class="field-help" *ngIf="fotoSeleccionada">Foto seleccionada: {{ fotoSeleccionada.name }}</p>
+        <label for="product-image">O elegir una imagen de la colección</label
+        ><select id="product-image" formControlName="imagen"
+          (change)="usarImagenColeccion()" [attr.disabled]="guardando ? '' : null">
+          <option *ngIf="!form.controls.imagen.value.startsWith('/img/')" [value]="form.controls.imagen.value">
+            Foto actual del producto
+          </option>
           <option *ngFor="let imagen of imagenes" [value]="'/img/' + imagen">
             {{
               imagen
@@ -71,7 +82,7 @@
           </option></select
         ><img
           class="image-preview"
-          [src]="form.controls.imagen.value"
+          [src]="vistaPrevia || (form.controls.imagen.value | imagenProducto)"
           alt="Vista previa del reloj seleccionado"
         />
         <div class="actions">
@@ -87,6 +98,7 @@
             class="button secondary"
             type="button"
             *ngIf="editando"
+            [disabled]="guardando"
             (click)="cancelar()"
           >
             Cancelar edición
@@ -101,7 +113,7 @@
         <p>Completa el formulario para publicarlo en la colección.</p>
       </div>
       <article class="manage-card" *ngFor="let producto of productos">
-        <img [src]="producto.imagen" [alt]="producto.nombre" />
+        <img [src]="producto.imagen | imagenProducto" [alt]="producto.nombre" />
         <div>
           <p class="category">{{ producto.categoria }}</p>
           <h2>{{ producto.nombre }}</h2>
