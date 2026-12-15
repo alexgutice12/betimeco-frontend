@@ -10,10 +10,11 @@ import {
 } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Product } from "../../interfaces/product";
+import { ImagenProductoPipe } from "../imagen-producto.pipe";
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
   selector: "app-product-detail",
-  imports: [CommonModule],
+  imports: [CommonModule, ImagenProductoPipe],
   templateUrl: "./product-detail.component.html",
 })
 export class ProductDetailComponent implements AfterViewInit {

@@ -1,23 +1,27 @@
-import { finalize } from "rxjs";
+import { finalize, switchMap } from "rxjs";
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  ElementRef,
   inject,
+  OnDestroy,
   OnInit,
+  ViewChild,
 } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { Product, DatosProducto } from "../../interfaces/product";
 import { ProductService } from "../../services/product.service";
 import { mensajeError, errorCampo } from "../../utils/errores";
+import { ImagenProductoPipe } from "../../shared/imagen-producto.pipe";
 @Component({
   changeDetection: ChangeDetectionStrategy.Default,
   selector: "app-products",
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ImagenProductoPipe],
   templateUrl: "./products.component.html",
 })
-export class ProductsComponent implements OnInit {
+export class ProductsComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   private fb = inject(FormBuilder);
   private servicio = inject(ProductService);
@@ -30,6 +34,10 @@ export class ProductsComponent implements OnInit {
   guardando = false;
   eliminando = false;
   errorCampo = errorCampo;
+  @ViewChild("archivoImagen") archivoImagen?: ElementRef<HTMLInputElement>;
+  fotoSeleccionada: File | null = null;
+  vistaPrevia = "";
+  errorImagen = "";
   categorias = ["Deportivo", "Clásico", "Urbano", "Elegante"];
   imagenes = [
     "reloj-hexa-negro.jpg",
@@ -74,6 +82,38 @@ export class ProductsComponent implements OnInit {
   ngOnInit() {
     this.cargar();
   }
+  ngOnDestroy() {
+    if (this.vistaPrevia) URL.revokeObjectURL(this.vistaPrevia);
+  }
+  seleccionarImagen(evento: Event) {
+    const entrada = evento.target as HTMLInputElement;
+    const archivo = entrada.files?.[0];
+    if (!archivo) return;
+    this.limpiarArchivo(false);
+    this.errorImagen = "";
+    if (!["image/jpeg", "image/png", "image/webp"].includes(archivo.type)) {
+      this.errorImagen = "Selecciona una imagen JPG, PNG o WebP.";
+      entrada.value = "";
+      return;
+    }
+    if (archivo.size > 5 * 1024 * 1024 || archivo.size === 0) {
+      this.errorImagen = "La fotografía debe tener contenido y pesar como máximo 5 MB.";
+      entrada.value = "";
+      return;
+    }
+    this.fotoSeleccionada = archivo;
+    this.vistaPrevia = URL.createObjectURL(archivo);
+  }
+  usarImagenColeccion() {
+    this.limpiarArchivo();
+    this.errorImagen = "";
+  }
+  private limpiarArchivo(limpiarEntrada = true) {
+    if (this.vistaPrevia) URL.revokeObjectURL(this.vistaPrevia);
+    this.vistaPrevia = "";
+    this.fotoSeleccionada = null;
+    if (limpiarEntrada && this.archivoImagen) this.archivoImagen.nativeElement.value = "";
+  }
   cargar() {
     this.cargando = true;
     this.servicio
@@ -91,6 +131,7 @@ export class ProductsComponent implements OnInit {
       });
   }
   guardar() {
+    if (this.guardando || this.errorImagen) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -99,9 +140,20 @@ export class ProductsComponent implements OnInit {
     this.error = "";
     this.aviso = "";
     const datos: DatosProducto = this.form.getRawValue();
-    const operacion = this.editando
-      ? this.servicio.actualizar(this.editando, datos)
+    const idEdicion = this.editando;
+    const guardarProducto = () => idEdicion
+      ? this.servicio.actualizar(idEdicion, datos)
       : this.servicio.crear(datos);
+    const operacion = this.fotoSeleccionada
+      ? this.servicio.subirImagen(this.fotoSeleccionada).pipe(
+          switchMap(({ imagen }) => {
+            datos.imagen = imagen;
+            this.form.controls.imagen.setValue(imagen);
+            this.limpiarArchivo();
+            return guardarProducto();
+          }),
+        )
+      : guardarProducto();
     const estabaEditando = Boolean(this.editando);
     operacion.pipe(finalize(() => this.cdr.markForCheck())).subscribe({
       next: () => {
@@ -119,6 +171,8 @@ export class ProductsComponent implements OnInit {
     });
   }
   editar(producto: Product) {
+    if (this.guardando) return;
+    this.usarImagenColeccion();
     this.editando = producto._id;
     this.error = "";
     this.aviso = "";
@@ -133,6 +187,7 @@ export class ProductsComponent implements OnInit {
     document.getElementById("product-name")?.focus();
   }
   cancelar() {
+    this.usarImagenColeccion();
     this.editando = null;
     this.form.reset({
       nombre: "",

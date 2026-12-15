@@ -23,4 +23,9 @@ export class ProductService {
   eliminar(id: string) {
     return this.http.delete<{ msg: string }>(`${apiUrl}/product/${id}`);
   }
+  subirImagen(archivo: File) {
+    return this.http.post<{ imagen: string }>(`${apiUrl}/imagenes`, archivo, {
+      headers: { "Content-Type": archivo.type },
+    });
+  }
 }
